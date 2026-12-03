@@ -1,0 +1,29 @@
+productFramework:
+  version: 1.3.0
+  # Firmware doméstico de código abierto: ni SaaS ni proyecto de cliente.
+  projectType: internal
+  createdOn: "2026-12-03"
+  adoptedOn: "2026-12-03"
+
+units:
+  - name: voice-pe-alexa
+    path: .
+    profile: null
+    criticality: best-effort
+    criticalityDeclaredBy: kenin4
+    criticalityDeclaredOn: "2026-12-03"
+    rationale: >-
+      Firmware de un altavoz de casa. Si falla una versión, el equipo sigue con la
+      anterior o se reinstala el oficial por USB.
+    decisions:
+      tenancy: no aplica
+      datosPersonales: ninguno en el repo ni en el binario
+      licencia: MIT
+      distribucion: binarios en GitHub Pages
+
+deviations:
+  - deviatesFrom: "§6 imagen.yml / chart.yml"
+    deviationRationale: "No hay servicio ni cluster: se publica firmware."
+    deviationCost: "Binarios sin firma propia; la confianza recae en la cuenta de GitHub."
+    decidedBy: kenin4
+    decidedOn: "2026-12-03"

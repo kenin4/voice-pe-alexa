@@ -1,0 +1,5 @@
+upstream/
+dist/
+.venv/
+.esphome/
+secrets.yaml

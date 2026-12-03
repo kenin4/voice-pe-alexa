@@ -1,0 +1,66 @@
+# Revisa a diario si hay release oficial nuevo; compila y publica en GitHub Pages.
+name: Firmware
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    outputs:
+      compilar: ${{ steps.v.outputs.compilar }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/guardianes.sh
+      - id: v
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "compilar=$(scripts/version.sh hace-falta)" >> "$GITHUB_OUTPUT"
+          else
+            echo "compilar=si" >> "$GITHUB_OUTPUT"
+          fi
+
+  compilar:
+    needs: revisar
+    if: needs.revisar.outputs.compilar == 'si'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('REVISION') }}
+      - run: PYTHON=python scripts/compilar.sh
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  publicar:
+    needs: compilar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

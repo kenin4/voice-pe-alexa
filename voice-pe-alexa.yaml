@@ -1,0 +1,30 @@
+# Firmware oficial de Voice PE + palabra de activación "Alexa".
+# upstream/ es un clon de esphome/home-assistant-voice-pe en el tag a compilar
+# (scripts/compilar.sh); no se versiona aquí.
+packages:
+  oficial: !include upstream/home-assistant-voice.factory.yaml
+
+substitutions:
+  version_alexa: "dev"
+
+esphome:
+  project:
+    name: kenin4.Voice PE Alexa
+    version: ${version_alexa}
+
+micro_wake_word:
+  models:
+    - model: alexa
+      id: alexa
+
+# Las actualizaciones salen de este repo, no del canal oficial.
+update:
+  - id: !extend update_http_request
+    source: https://kenin4.github.io/voice-pe-alexa/manifest.json
+
+# El interruptor "Beta firmware" oficial reescribe la URL de actualización
+# (también al arrancar): sin quitarlo, el equipo volvería al firmware oficial.
+switch:
+  - id: !remove beta_firmware
+
+dashboard_import: !remove
