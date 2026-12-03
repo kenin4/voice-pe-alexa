@@ -3,9 +3,12 @@
 # version.sh hace-falta -> "si" si lo publicado no corresponde a ese release y REVISION
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Por la redirección web y no por la API: sin token, la API limita a los runners.
 tag() {
-  curl -fsSL https://api.github.com/repos/esphome/home-assistant-voice-pe/releases/latest |
-    python3 -c 'import sys,json;print(json.load(sys.stdin)["tag_name"])'
+  local url
+  url=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+    https://github.com/esphome/home-assistant-voice-pe/releases/latest)
+  echo "${url##*/}"
 }
 case "${1:-}" in
   tag) tag ;;
